@@ -98,7 +98,20 @@ and the `Protocol` field exist from 1.106.4 on.
 ## Tested
 
 OPNsense 26.7.11 (FreeBSD 15.1, amd64), os-tailscale 1.4, exit node plus one advertised /24 with Disable SNAT,
-against a Linux peer on 1.106: direct connection, `hybrid-pq`. Built on an OPNsense 26.7.9 lab VM with Go 1.27.5.
+against Linux and Android peers on 1.106: direct connection, `hybrid-pq`. Built on an OPNsense 26.7.11 lab VM
+(FreeBSD 15.1-RELEASE-p8) with Go 1.27.5.
+
+The build is reproducible: built on 26.7.9 and again on 26.7.11, the two binaries came out identical.
+
+```
+SHA256 (tailscale)  = 65ae6693d20ec29d2577c822eec03327372b31757d9a97d26c158adeed3cc29c
+SHA256 (tailscaled) = d595150a5e47c34922d182814146b17b23f1b4a03b48262e6c5fab4217904e2d
+```
+
+The `.pkg` file itself differs between runs (timestamps), so compare the binaries, not the package.
+
+The lab VM, with this package installed, was then updated from 26.7.9 to 26.7.11 with `pkg upgrade`: 101 packages
+were upgraded and `tailscale` stayed at 1.106.4.
 
 ## License
 
