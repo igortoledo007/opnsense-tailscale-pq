@@ -20,7 +20,7 @@ still had 1.104.7_1, while the FreeBSD port `security/tailscale` was already at 
 |---|---|
 | `build.sh` | Downloads Go and the Tailscale 1.106.4 source (both checked by SHA-256, the source against the port's `distinfo`), builds `tailscale` and `tailscaled` with the port's options (cgo, `-tags xversion`, version stamps) and creates `tailscale-1.106.4.pkg` with the same file list, origin and dependency as the official package. |
 | `files/tailscaled.in` | The rc.d script of the FreeBSD port, unchanged (identical to the one in 1.104.7_1). |
-| `files/rc.conf.d-tailscaled.local` | One-line local override needed with 1.106 when **Disable SNAT** is ticked in the plugin (see below). |
+| `files/rc.conf.d-tailscaled.local` | Optional one-line local override for installs with **Disable SNAT** ticked in the plugin (see below). Not specific to 1.106. |
 
 No binary is published here: build it yourself.
 
@@ -49,13 +49,14 @@ The package version is `1.106.4`, with no port revision. `pkg version -t` puts i
 official package when that arrives. `pkg check -d` and `pkg upgrade -n` stay clean, and `os-tailscale` keeps its
 dependency.
 
-To go back: `pkg add -f /root/tailscale-1.104.7_1.pkg && configctl tailscale restart`.
+To go back: `pkg add -f /root/tailscale-1.104.7_1.pkg && configctl tailscale restart`, or boot the saved boot
+environment. The way back was prepared but not exercised here.
 
-## The "Disable SNAT" warning in 1.106
+## The "Disable SNAT" health warning
 
 With **Disable SNAT** ticked, os-tailscale 1.4 sets `TS_DEBUG_NETSTACK_SUBNETS=0` (kernel forwarding, so the
-packets reach the OPNsense rules with the 100.x source) but does not pass `--snat-subnet-routes=false`. Tailscale
-1.106 has a native FreeBSD router that, in this mode and with SNAT still on, wants to add `nat-anchor "tailscale"`
+packets reach the OPNsense rules with the 100.x source) but does not pass `--snat-subnet-routes=false`. Tailscale's
+native FreeBSD router (already present in 1.104) then, in this mode and with SNAT still on, wants to add `nat-anchor "tailscale"`
 and `anchor "tailscale"` to the main PF ruleset. It refuses to do so on OPNsense, because the ruleset references
 tables, and shows this in `tailscale status`:
 
@@ -64,7 +65,7 @@ tables, and shows this in `tailscale status`:
 #     - ensuring PF anchor reference: refusing to reload main PF ruleset: it references table(s) ...
 ```
 
-Nothing is changed in PF, and forwarding works as before, but the warning stays. This is
+Nothing is changed in PF and forwarding works, but the warning stays. It is not caused by this build: it is
 [opnsense/plugins#5878](https://github.com/opnsense/plugins/issues/5878), with the fix proposed in
 [PR #5909](https://github.com/opnsense/plugins/pull/5909). Until the plugin is updated, the same effect comes
 from a local file that no package owns:

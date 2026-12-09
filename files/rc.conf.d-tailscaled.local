@@ -2,7 +2,7 @@
 # Read by load_rc_config after the plugin's generated /etc/rc.conf.d/tailscaled, and not owned by any package,
 # so it survives plugin and package updates.
 #
-# Tailscale 1.106+ with "Disable SNAT" ticked in os-tailscale 1.4: the plugin sets TS_DEBUG_NETSTACK_SUBNETS=0
+# With "Disable SNAT" ticked in os-tailscale 1.4 (Tailscale 1.104 and 1.106 alike): the plugin sets TS_DEBUG_NETSTACK_SUBNETS=0
 # (kernel forwarding) but does not pass --snat-subnet-routes=false, so tailscaled tries to install its own NAT in
 # a PF anchor and reports a health warning. NAT stays with OPNsense. Same change as opnsense/plugins PR #5909;
 # remove this line once the plugin generates the flag.
